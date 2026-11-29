@@ -340,3 +340,49 @@ test_that("expand_aligned_lists preserves rows with missing records", {
     c("London", NA_character_, NA_character_, NA_character_)
   )
 })
+
+
+# real data test
+
+test_that("OpenAlex works can be expanded from raw API data", {
+
+  skip_on_cran()
+  skip_if_not_installed("jsonlite")
+
+  url <- paste0(
+    "https://api.openalex.org/works/",
+    "W2741809807"
+  )
+
+  raw <- tryCatch(
+    jsonlite::fromJSON(
+      url,
+      simplifyVector = FALSE
+    ),
+    error = function(e) skip("OpenAlex API is unavailable")
+  )
+
+  # Convert the raw record into a one-row data frame
+  x <- list_to_data_frame(raw)
+
+  expect_s3_class(x, "data.frame")
+  expect_equal(nrow(x), 1L)
+
+  # Expand nested records while preserving collections
+  out <- expand_aligned_lists(x, verbose = FALSE)
+
+  expect_s3_class(out, "data.frame")
+  expect_equal(nrow(out), 1L)
+
+  # The OpenAlex work should retain its main identifier
+  expect_true("id" %in% names(out))
+  expect_identical(out$id, raw$id)
+
+  # Nested single records should have been expanded
+  expect_true("open_access_is_oa" %in% names(out))
+
+  # Authorships are a collection, not an aligned record
+  expect_true("authorships" %in% names(out))
+  expect_type(out$authorships, "list")
+  expect_gt(length(out$authorships[[1]]), 0L)
+})

@@ -293,75 +293,132 @@ list_to_data_frame <- function(x) {
 #
 # The plan stores the values needed for the construction phase.
 
-# Build a flat recursive expansion plan.
-.plan_record_rows <- function(records, prefix, max_depth, depth = 1L) {
-
-  if (depth > max_depth) {
-    return(list(entries = list(), ncol = 0L))
-  }
-
-  field_names <- unique(unlist(
-    lapply(records, names),
-    use.names = FALSE
-  ))
+# Build an expansion plan from a structural diagnostic.
+.plan_record_rows <- function(values, diagnostic, prefix) {
 
   entries <- list()
 
-  for (field in field_names) {
+  # Index child nodes by parent ID.
+  children <- split(
+    which(!is.na(diagnostic$parent_id)),
+    diagnostic$parent_id[!is.na(diagnostic$parent_id)]
+  )
 
-    values <- lapply(records, function(record) {
-      if (is.null(record) || !field %in% names(record)) {
-        NULL
+  get_children <- function(node_id) {
+    children[[as.character(node_id)]]
+  }
+
+  # Extract one field from a record without changing its structure.
+  get_field <- function(record, field) {
+
+    if (is.null(record)) {
+      return(NULL)
+    }
+
+    if (is.data.frame(record)) {
+      if (!field %in% names(record)) {
+        return(NULL)
+      }
+
+      return(record[[field]][1L])
+    }
+
+    if (!is.list(record) || is.null(names(record)) ||
+        !field %in% names(record)) {
+      return(NULL)
+    }
+
+    record[[field]]
+  }
+
+  visit <- function(node_id, current_values, current_prefix) {
+
+    i <- match(node_id, diagnostic$node_id)
+
+    if (is.na(i) || diagnostic$n_present[i] == 0L) {
+      return(invisible(NULL))
+    }
+
+    # Singleton wrappers are removed without adding a column.
+    if (diagnostic$is_singleton[i]) {
+
+      unwrapped <- lapply(current_values, function(value) {
+        if (is.null(value) || !length(value)) {
+          NULL
+        } else {
+          value[[1L]]
+        }
+      })
+
+      child_ids <- get_children(node_id)
+
+      for (child_id in child_ids) {
+        visit(child_id, unwrapped, current_prefix)
+      }
+
+      return(invisible(NULL))
+    }
+
+    # Records are expanded into their fields.
+    if (diagnostic$is_record[i]) {
+
+      child_ids <- get_children(node_id)
+
+      for (child_id in child_ids) {
+
+        j <- match(child_id, diagnostic$node_id)
+        field <- diagnostic$name[j]
+
+        field_values <- lapply(
+          current_values,
+          get_field,
+          field = field
+        )
+
+        column_name <- paste(current_prefix, field, sep = "_")
+
+        visit(child_id, field_values, column_name)
+      }
+
+      return(invisible(NULL))
+    }
+
+    # Scalar values become regular columns.
+    if (diagnostic$is_scalar[i]) {
+
+      column <- .combine_scalar_values(current_values)
+
+      if (!is.null(column)) {
+        entries[[current_prefix]] <<- list(
+          kind = "scalar",
+          value = column
+        )
       } else {
-        record[[field]]
+        entries[[current_prefix]] <<- list(
+          kind = "list",
+          values = current_values
+        )
       }
-    })
 
-    column_name <- paste(prefix, field, sep = "_")
-
-    present <- which(!vapply(
-      values, .is_missing_value, logical(1)
-    ))
-
-    if (!length(present)) {
-      next
+      return(invisible(NULL))
     }
 
-    # Try recursive record expansion.
-    nested <- lapply(values[present], .as_record_list)
+    # Collections, incompatible values and depth limits stay nested.
+    entries[[current_prefix]] <<- list(
+      kind = "list",
+      values = current_values
+    )
 
-    if (all(!vapply(nested, is.null, logical(1)))) {
+    invisible(NULL)
+  }
 
-      aligned <- rep(list(NULL), length(values))
-      aligned[present] <- nested
+  root_id <- diagnostic$node_id[is.na(diagnostic$parent_id)]
 
-      child <- .plan_record_rows(
-        aligned,
-        prefix = column_name,
-        max_depth = max_depth,
-        depth = depth + 1L
-      )
-
-      if (child$ncol > 0L) {
-        entries <- c(entries, child$entries)
-        next
-      }
-    }
-
-    # Try atomic scalar simplification.
-    scalar <- .combine_scalar_values(values)
-
-    if (!is.null(scalar)) {
-  entries[length(entries) + 1L] <- list(list( kind = "scalar",  value = scalar ))
-      
-  names(entries)[length(entries)] <- column_name
-  next
-    }
-
-    # Preserve collections and heterogeneous values.
-    entries[length(entries) + 1L] <- list(list( kind = "list",  values = values ))
-
-    names(entries)[length(entries)] <- column_name
+  if (length(root_id) && diagnostic$is_record[match(root_id, diagnostic$node_id)]) {
+    visit(root_id, values, prefix)
+  } else if (length(root_id) &&
+             diagnostic$is_singleton[match(root_id, diagnostic$node_id)]) {
+    visit(root_id, values, prefix)
   }
 
   list(
@@ -369,7 +426,6 @@ list_to_data_frame <- function(x) {
     ncol = length(entries)
   )
 }
-
 
 # Build columns from the flat expansion plan.
 .build_expansion <- function(plan) {
@@ -527,26 +583,28 @@ expand_aligned_lists <- function(
     }
 
     # Inspect all entries and validate alignment.
-    records <- lapply(values, .as_record_list)
+    diagnostic <- .inspect_nested_structure(
+  values,
+  max_depth = as.integer(max_depth)
+)
 
-    valid <- vapply(seq_along(values), function(i) {
+if (!nrow(diagnostic)) {
+  next
+}
 
-      .is_missing_value(values[[i]]) ||
-        !is.null(records[[i]])
+root <- which(is.na(diagnostic$parent_id))
 
-    }, logical(1))
+if (length(root) != 1L ||
+    !diagnostic$is_record[root] &&
+    !diagnostic$is_singleton[root]) {
+  next
+}
 
-    if (!all(valid) ||
-        !any(!vapply(records, is.null, logical(1)))) {
-      next
-    }
-
-    # One recursive inspection.
-    plan <- .plan_record_rows(
-      records,
-      prefix = nm,
-      max_depth = as.integer(max_depth)
-    )
+plan <- .plan_record_rows(
+  values,
+  diagnostic,
+  prefix = nm
+)
 
     if (!plan$ncol) {
       next
