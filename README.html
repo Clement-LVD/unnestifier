@@ -606,37 +606,42 @@ padding-top: 0px;
 <h1 id="unnestifier">unnestifier</h1>
 <!-- badges: start -->
 
-<p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental"><img role="img" aria-label="Lifecycle: experimental" src="data:image/svg+xml;charset=utf-8;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMzgiIGhlaWdodD0iMjAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0ibGlmZWN5Y2xlOiBleHBlcmltZW50YWwiPjx0aXRsZT5saWZlY3ljbGU6IGV4cGVyaW1lbnRhbDwvdGl0bGU+PGZpbHRlciBpZD0iYmx1ciI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTYiLz48L2ZpbHRlcj48bGluZWFyR3JhZGllbnQgaWQ9InMiIHgyPSIwIiB5Mj0iMTAwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYmJiIiBzdG9wLW9wYWNpdHk9Ii4xIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLW9wYWNpdHk9Ii4xIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9InIiPjxyZWN0IHdpZHRoPSIxMzgiIGhlaWdodD0iMjAiIHJ4PSIzIi8+PC9jbGlwUGF0aD48ZyBjbGlwLXBhdGg9InVybCgjcikiPjxyZWN0IHdpZHRoPSI1NSIgaGVpZ2h0PSIyMCIgZmlsbD0iIzU1NSIvPjxyZWN0IHg9IjU1IiB3aWR0aD0iODMiIGhlaWdodD0iMjAiIGZpbGw9IiNlYTcyMzMiLz48cmVjdCB3aWR0aD0iMTM4IiBoZWlnaHQ9IjIwIiBmaWxsPSJ1cmwoI3MpIi8+PC9nPjxnIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJWZXJkYW5hLEdlbmV2YSxEZWphVnUgU2FucyxzYW5zLXNlcmlmIiB0ZXh0LXJlbmRlcmluZz0iZ2VvbWV0cmljUHJlY2lzaW9uIiBmb250LXNpemU9IjExMCI+PGcgdHJhbnNmb3JtPSJzY2FsZSguMSkiPjxnIGFyaWEtaGlkZGVuPSJ0cnVlIiBmaWxsPSIjMDEwMTAxIj48dGV4dCB4PSIyODUiIHk9IjE1MCIgZmlsbC1vcGFjaXR5PSIuOCIgZmlsdGVyPSJ1cmwoI2JsdXIpIiB0ZXh0TGVuZ3RoPSI0NTAiPmxpZmVjeWNsZTwvdGV4dD48dGV4dCB4PSIyODUiIHk9IjE1MCIgZmlsbC1vcGFjaXR5PSIuMyIgdGV4dExlbmd0aD0iNDUwIj5saWZlY3ljbGU8L3RleHQ+PC9nPjx0ZXh0IHg9IjI4NSIgeT0iMTQwIiB0ZXh0TGVuZ3RoPSI0NTAiPmxpZmVjeWNsZTwvdGV4dD48L2c+PGcgdHJhbnNmb3JtPSJzY2FsZSguMSkiPjxnIGFyaWEtaGlkZGVuPSJ0cnVlIiBmaWxsPSIjMDEwMTAxIj48dGV4dCB4PSI5NTUiIHk9IjE1MCIgZmlsbC1vcGFjaXR5PSIuOCIgZmlsdGVyPSJ1cmwoI2JsdXIpIiB0ZXh0TGVuZ3RoPSI3MzAiPmV4cGVyaW1lbnRhbDwvdGV4dD48dGV4dCB4PSI5NTUiIHk9IjE1MCIgZmlsbC1vcGFjaXR5PSIuMyIgdGV4dExlbmd0aD0iNzMwIj5leHBlcmltZW50YWw8L3RleHQ+PC9nPjx0ZXh0IHg9Ijk1NSIgeT0iMTQwIiB0ZXh0TGVuZ3RoPSI3MzAiPmV4cGVyaW1lbnRhbDwvdGV4dD48L2c+PC9nPjwvc3ZnPg==" alt="Lifecycle: experimental" /></a> <a href="https://CRAN.R-project.org/package=unnestifier"><img role="img" aria-label="CRAN status" src="https://www.r-pkg.org/badges/version/unnestifier" alt="CRAN status" /></a></p>
 <!-- badges: end -->
 
-<p>The goal of unnestifier is to …</p>
+<p>unnestifier provides lightweight tools to convert nested R lists and
+data frames into flat or relational data structures.</p>
+<p>It uses base R only.</p>
 <h2 id="installation">Installation</h2>
-<p>You can install the development version of unnestifier from <a href="https://github.com/">GitHub</a> with:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># install.packages(&quot;pak&quot;)</span></span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">&quot;Clement-LVD/unnestifier&quot;</span>)</span></code></pre></div>
-<h2 id="example">Example</h2>
-<p>This is a basic example which shows you how to solve a common
-problem:</p>
+<p>You can install the development version from GitHub:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="co"># install.packages(&quot;pak&quot;)</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">&quot;Clement-LVD/unnestifier&quot;</span>)</span></code></pre></div>
+<h2 id="examples">Examples</h2>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(unnestifier)</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="do">## basic example code</span></span></code></pre></div>
-<p>What is special about using <code>README.Rmd</code> instead of just
-<code>README.md</code>? You can include R chunks like so:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">summary</span>(cars)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt;      speed           dist       </span></span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;  Min.   : 4.0   Min.   :  2.00  </span></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt;  1st Qu.:12.0   1st Qu.: 26.00  </span></span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt;  Median :15.0   Median : 36.00  </span></span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt;  Mean   :15.4   Mean   : 42.98  </span></span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt;  3rd Qu.:19.0   3rd Qu.: 56.00  </span></span>
-<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt;  Max.   :25.0   Max.   :120.00</span></span></code></pre></div>
-<p>You’ll still need to render <code>README.Rmd</code> regularly, to
-keep <code>README.md</code> up-to-date.
-<code>devtools::build_readme()</code> is handy for this.</p>
-<p>You can also embed plots, for example:</p>
-<img role="img" src="data:image/png;base64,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" width="100%" />
-
-<p>In that case, don’t forget to commit and push the resulting figure
-files, so they display on GitHub and CRAN.</p>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>x<span class="sc">$</span>metadata <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">name =</span> <span class="st">&quot;Ada&quot;</span>, <span class="at">city =</span> <span class="st">&quot;London&quot;</span>),</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">name =</span> <span class="st">&quot;Alan&quot;</span>, <span class="at">city =</span> <span class="st">&quot;Manchester&quot;</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">name =</span> <span class="st">&quot;Grace&quot;</span>, <span class="at">city =</span> <span class="st">&quot;New York&quot;</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>)</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co"># Convert aligned nested records into columns</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="fu">expand_aligned_lists</span>(x)</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; =&gt; Expanding `metadata` into 2 column(s) (total: 3).</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt;   id metadata_name metadata_city</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt; 1  1           Ada        London</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt; 2  2          Alan    Manchester</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt; 3  3         Grace      New York</span></span></code></pre></div>
+<h2 id="main-functions">Main functions</h2>
+<p><code>list_to_data_frame()</code>: converts a list of records into a
+data frame.</p>
+<p><code>expand_aligned_lists()</code>: recursively expands aligned
+nested records into columns while preserving the number and order of
+rows.</p>
+<p><code>normalize_nested_data()</code>: extracts nested collections
+into related data frames.</p>
 
 </body>
 </html>

@@ -5,53 +5,51 @@
 
 <!-- badges: start -->
 
-[![Lifecycle:
-experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
-[![CRAN
-status](https://www.r-pkg.org/badges/version/unnestifier)](https://CRAN.R-project.org/package=unnestifier)
 <!-- badges: end -->
 
-The goal of unnestifier is to …
+unnestifier provides lightweight tools to convert nested R lists and
+data frames into flat or relational data structures.
+
+It uses base R only.
 
 ## Installation
 
-You can install the development version of unnestifier from
-[GitHub](https://github.com/) with:
+You can install the development version from GitHub:
 
 ``` r
+
 # install.packages("pak")
 pak::pak("Clement-LVD/unnestifier")
 ```
 
-## Example
-
-This is a basic example which shows you how to solve a common problem:
+## Examples
 
 ``` r
 library(unnestifier)
-## basic example code
+
+x <- data.frame(id = 1:3)
+
+x$metadata <- list(
+  list(name = "Ada", city = "London"),
+  list(name = "Alan", city = "Manchester"),
+  list(name = "Grace", city = "New York")
+)
+
+# Convert aligned nested records into columns
+expand_aligned_lists(x)
+#> => Expanding `metadata` into 2 column(s) (total: 3).
+#>   id metadata_name metadata_city
+#> 1  1           Ada        London
+#> 2  2          Alan    Manchester
+#> 3  3         Grace      New York
 ```
 
-What is special about using `README.Rmd` instead of just `README.md`?
-You can include R chunks like so:
+## Main functions
 
-``` r
-summary(cars)
-#>      speed           dist       
-#>  Min.   : 4.0   Min.   :  2.00  
-#>  1st Qu.:12.0   1st Qu.: 26.00  
-#>  Median :15.0   Median : 36.00  
-#>  Mean   :15.4   Mean   : 42.98  
-#>  3rd Qu.:19.0   3rd Qu.: 56.00  
-#>  Max.   :25.0   Max.   :120.00
-```
+`list_to_data_frame()`: converts a list of records into a data frame.
 
-You’ll still need to render `README.Rmd` regularly, to keep `README.md`
-up-to-date. `devtools::build_readme()` is handy for this.
+`expand_aligned_lists()`: recursively expands aligned nested records
+into columns while preserving the number and order of rows.
 
-You can also embed plots, for example:
-
-<img src="man/figures/README-pressure-1.png" width="100%" />
-
-In that case, don’t forget to commit and push the resulting figure
-files, so they display on GitHub and CRAN.
+`normalize_nested_data()`: extracts nested collections into related data
+frames.
