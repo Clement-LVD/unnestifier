@@ -1,0 +1,23 @@
+Package: unnestifier
+Title: Tools for Expanding and Normalizing Nested Data
+Version: 0.0.0.9000
+Authors@R: 
+    person(
+      "Clément",
+      "Laverdet",
+      email = "clementlvd@gmail.com",
+      role = c("aut", "cre"),
+      comment = c(ORCID = "0000-0003-4466-3394")
+    )
+Description: Provides lightweight tools for converting nested lists and
+    data frames into flat or relational data structures. Supports
+    recursive expansion of aligned records, conversion of lists of
+    records into data frames, and normalization of nested collections
+    into related tables.
+License: MIT + file LICENSE
+Suggests: 
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2
