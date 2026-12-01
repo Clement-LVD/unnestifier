@@ -9,7 +9,7 @@
 [![Codecov test
 coverage](https://codecov.io/gh/Clement-LVD/unnestifier/graph/badge.svg)](https://app.codecov.io/gh/Clement-LVD/unnestifier)
 [![CRAN
-status](https://www.r-pkg.org/badges/version/unnestifier)](https://CRAN.R-project.org/package=unnestifier)
+status](https://img.shields.io/badge/CRAN-not%20published-lightgrey.svg)](https://cran.r-project.org/package=unnestifier)
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 <!-- badges: end -->
