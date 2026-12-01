@@ -616,10 +616,10 @@ lists such as raw JSON from an API.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># install.packages(&quot;pak&quot;)</span></span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">&quot;Clement-LVD/unnestifier&quot;</span>)</span></code></pre></div>
 <h2 id="example">Example</h2>
-<p>A raw API-like list: <code>ids</code> holds one record per work,
-<code>authors</code> holds a collection.</p>
+<p>Hereafter a raw API-like <code>list</code> turned into a nested
+<code>data.frame</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(unnestifier)</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co"># create fake datas : &#39;ids&#39; holds one record per work, &#39;authors&#39; holds a collection</span></span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>works <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
 <span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">id =</span> <span class="st">&quot;W1&quot;</span>, <span class="at">ids =</span> <span class="fu">list</span>(<span class="at">doi =</span> <span class="st">&quot;10.1/a&quot;</span>, <span class="at">pmid =</span> <span class="st">&quot;111&quot;</span>),</span>
 <span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>       <span class="at">authors =</span> <span class="fu">list</span>(<span class="fu">list</span>(<span class="at">name =</span> <span class="st">&quot;Ada&quot;</span>), <span class="fu">list</span>(<span class="at">name =</span> <span class="st">&quot;Alan&quot;</span>))),</span>
@@ -635,24 +635,27 @@ lists such as raw JSON from an API.</p>
 <span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt; 2 W2   NULL, 222 list(nam....</span></span></code></pre></div>
 <p>Aligned records become columns. Collections stay list-columns, with
 their values untouched. One data frame comes back, with the same rows in
-the same order.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">expand_aligned_lists</span>(x, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt;   id ids_doi ids_pmid      authors</span></span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; 1 W1  10.1/a      111 list(nam....</span></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; 2 W2    &lt;NA&gt;      222 list(nam....</span></span></code></pre></div>
-<p>To get collections as related tables instead:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>tables <span class="ot">&lt;-</span> <span class="fu">normalize_nested_data</span>(x)</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt;   -&gt; extracting `ids` into `main_ids` (2 rows)</span></span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt;   -&gt; extracting `authors` into `main_authors` (3 rows)</span></span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a></span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="fu">names</span>(tables)</span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;main&quot;         &quot;main_ids&quot;     &quot;main_authors&quot;</span></span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a></span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>tables<span class="sc">$</span>main_authors</span>
-<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;    name parent_row_id row_id</span></span>
-<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 1   Ada             1      1</span></span>
-<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; 2  Alan             1      2</span></span>
-<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; 3 Grace             2      3</span></span></code></pre></div>
+the same order. In order to completely unnest it and get a flat
+data.frame, <code>use expand_aligned_lists()</code>.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">expand_aligned_lists</span>(x, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;   id ids_doi ids_pmid      authors</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; 1 W1  10.1/a      111 list(nam....</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; 2 W2    &lt;NA&gt;      222 list(nam....</span></span></code></pre></div>
+<p>To get collections as several related tables instead:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>tables <span class="ot">&lt;-</span> <span class="fu">normalize_nested_data</span>(x)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt;   -&gt; extracting `ids` into `main_ids` (2 rows)</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;   -&gt; extracting `authors` into `main_authors` (3 rows)</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="fu">names</span>(tables)</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; [1] &quot;main&quot;         &quot;main_ids&quot;     &quot;main_authors&quot;</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>tables<span class="sc">$</span>main_authors</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt;    name parent_row_id row_id</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; 1   Ada             1      1</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; 2  Alan             1      2</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; 3 Grace             2      3</span></span></code></pre></div>
 <p>Hereafter a real-life example.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a></span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>url <span class="ot">&lt;-</span> <span class="st">&quot;https://api.openalex.org/works/W2741809807&quot;</span></span>

@@ -27,12 +27,11 @@ pak::pak("Clement-LVD/unnestifier")
 
 ## Example
 
-A raw API-like list: `ids` holds one record per work, `authors` holds a
-collection.
+Hereafter a raw API-like `list` turned into a nested `data.frame`.
 
 ``` r
 library(unnestifier)
-
+# create fake datas : 'ids' holds one record per work, 'authors' holds a collection
 works <- list(
   list(id = "W1", ids = list(doi = "10.1/a", pmid = "111"),
        authors = list(list(name = "Ada"), list(name = "Alan"))),
@@ -50,18 +49,21 @@ x
 
 Aligned records become columns. Collections stay list-columns, with
 their values untouched. One data frame comes back, with the same rows in
-the same order.
+the same order. In order to completely unnest it and get a flat
+data.frame, `use expand_aligned_lists()`.
 
 ``` r
+
 expand_aligned_lists(x, verbose = FALSE)
 #>   id ids_doi ids_pmid      authors
 #> 1 W1  10.1/a      111 list(nam....
 #> 2 W2    <NA>      222 list(nam....
 ```
 
-To get collections as related tables instead:
+To get collections as several related tables instead:
 
 ``` r
+
 tables <- normalize_nested_data(x)
 #>   -> extracting `ids` into `main_ids` (2 rows)
 #>   -> extracting `authors` into `main_authors` (3 rows)
