@@ -8,6 +8,10 @@
 [![R-CMD-check](https://github.com/Clement-LVD/unnestifier/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Clement-LVD/unnestifier/actions/workflows/R-CMD-check.yaml)
 [![Codecov test
 coverage](https://codecov.io/gh/Clement-LVD/unnestifier/graph/badge.svg)](https://app.codecov.io/gh/Clement-LVD/unnestifier)
+[![CRAN
+status](https://www.r-pkg.org/badges/version/unnestifier)](https://CRAN.R-project.org/package=unnestifier)
+[![Lifecycle:
+experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 <!-- badges: end -->
 
 unnestifier unnests nested R lists and data frames into flat or
