@@ -67,6 +67,7 @@ To get collections as related tables instead:
 tables <- normalize_nested_data(x)
 
 names(tables)
+
 tables$main_authors
 ```
 

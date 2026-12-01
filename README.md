@@ -68,6 +68,7 @@ tables <- normalize_nested_data(x)
 
 names(tables)
 #> [1] "main"         "main_ids"     "main_authors"
+
 tables$main_authors
 #>    name parent_row_id row_id
 #> 1   Ada             1      1
