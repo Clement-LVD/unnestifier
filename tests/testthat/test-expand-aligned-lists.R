@@ -1,0 +1,193 @@
+# expand_aligned_lists(): list-columns holding ONE record per row are replaced
+# by one column per field. Everything else stays as it is.
+
+people <- function() {
+  list_to_data_frame(list(
+    list(id = 1L, person = list(name = "Alice", age = 30L)),
+    list(id = 2L, person = list(name = "Bob",   age = NA_integer_))
+  ))
+}
+
+test_that("a record column is replaced by its fields, at the same position", {
+  out <- expand_aligned_lists(people(), verbose = FALSE)
+
+  expect_identical(names(out), c("id", "person_name", "person_age"))
+  expect_identical(out$person_name, c("Alice", "Bob"))
+  expect_identical(out$person_age, c(30L, NA))
+  expect_identical(nrow(out), 2L)
+})
+
+test_that("columns after the expanded one keep their place", {
+  df <- list_to_data_frame(list(
+    list(a = list(x = 1L), z = "p"),
+    list(a = list(x = 2L), z = "q")
+  ))
+
+  expect_identical(names(expand_aligned_lists(df, verbose = FALSE)), c("a_x", "z"))
+})
+
+test_that("jsonlite-style singleton wrappers are unwrapped", {
+  df <- list_to_data_frame(list(
+    list(person = list(list(name = "Alice"))),
+    list(person = list(list(name = "Bob")))
+  ))
+
+  out <- expand_aligned_lists(df, verbose = FALSE)
+
+  expect_identical(names(out), "person_name")
+  expect_identical(out$person_name, c("Alice", "Bob"))
+})
+
+test_that("nested records are flattened recursively", {
+  df <- list_to_data_frame(list(
+    list(p = list(name = "A", address = list(city = "Paris"))),
+    list(p = list(name = "B", address = list(city = "Lyon")))
+  ))
+
+  out <- expand_aligned_lists(df, verbose = FALSE)
+
+  expect_identical(names(out), c("p_name", "p_address_city"))
+  expect_identical(out$p_address_city, c("Paris", "Lyon"))
+})
+
+test_that("collections stay as list-columns with their exact values", {
+  df <- list_to_data_frame(list(
+    list(id = 1L, events = list(list(t = "login"), list(t = "buy"))),
+    list(id = 2L, events = list())
+  ))
+
+  out <- expand_aligned_lists(df, verbose = FALSE)
+
+  expect_identical(names(out), names(df))
+  expect_identical(out$events, df$events)
+})
+
+test_that("a collection inside a record is kept as a list-column, NULL where absent", {
+  df <- list_to_data_frame(list(
+    list(p = list(name = "A", aliases = c("a1", "a2"))),
+    list(p = NULL)
+  ))
+
+  out <- expand_aligned_lists(df, verbose = FALSE)
+
+  expect_identical(out$p_name, c("A", NA))
+  expect_identical(unclass(out$p_aliases), list(c("a1", "a2"), NULL))
+})
+
+test_that("Date columns keep their class", {
+  df <- list_to_data_frame(list(
+    list(p = list(born = as.Date("2000-01-01"))),
+    list(p = list(born = as.Date("2001-06-15")))
+  ))
+
+  expect_s3_class(expand_aligned_lists(df, verbose = FALSE)$p_born, "Date")
+})
+
+test_that("a field that is never filled still gets a column of NA", {
+  df <- list_to_data_frame(list(
+    list(p = list(a = 1L, b = NA_character_)),
+    list(p = list(a = 2L, b = NA_character_))
+  ))
+
+  out <- expand_aligned_lists(df, verbose = FALSE)
+
+  expect_identical(out$p_b, c(NA_character_, NA_character_))
+})
+
+test_that("a single generated column may reuse the original name", {
+  df <- list_to_data_frame(list(
+    list(id = 1L, lineage = list(list("x")), z = 1L),
+    list(id = 2L, lineage = list(list("y")), z = 2L)
+  ))
+
+  out <- expand_aligned_lists(df, verbose = FALSE)
+
+  expect_identical(names(out), c("id", "lineage", "z"))
+  expect_identical(out$lineage, c("x", "y"))
+})
+
+test_that("colliding generated names are renamed, or the column is kept nested", {
+  df <- list_to_data_frame(list(
+    list(meta = list(a = list(b = 1L), a_b = 10L)),
+    list(meta = list(a = list(b = 2L), a_b = 20L))
+  ))
+
+  renamed <- expand_aligned_lists(df, verbose = FALSE)
+  expect_identical(names(renamed), c("meta_a_b", "meta_a_b_2"))
+  expect_identical(renamed$meta_a_b, 1:2)
+  expect_identical(renamed$meta_a_b_2, c(10L, 20L))
+
+  kept <- expand_aligned_lists(df, rename_collisions = FALSE, verbose = FALSE)
+  expect_identical(names(kept), "meta")
+  expect_identical(kept$meta, df$meta)
+})
+
+test_that("limits keep the original column nested", {
+  out <- expand_aligned_lists(people(), max_columns_per_entry = 1L, verbose = FALSE)
+  expect_identical(out, people())
+
+  out <- expand_aligned_lists(people(), max_columns_total = 2L, verbose = FALSE)
+  expect_identical(out, people())
+})
+
+test_that("max_depth keeps deeper structures as list-columns", {
+  df <- list_to_data_frame(list(
+    list(a = list(b = list(c = 1L))),
+    list(a = list(b = list(c = 2L)))
+  ))
+
+  # `a` is level 1, `b` is level 2: with max_depth = 1, `b` is not opened
+  expect_identical(
+    names(expand_aligned_lists(df, max_depth = 10L, verbose = FALSE)), "a_b_c")
+  expect_identical(
+    names(expand_aligned_lists(df, max_depth = 1L, verbose = FALSE)), "a_b")
+})
+
+test_that("`exclude` leaves a column untouched", {
+  out <- expand_aligned_lists(people(), exclude = "person", verbose = FALSE)
+
+  expect_identical(out, people())
+})
+
+test_that("input columns are never dropped, even when empty", {
+  df <- list_to_data_frame(list(
+    list(id = 1L, junk = NA_character_, p = list(a = 1L)),
+    list(id = 2L, junk = NA_character_, p = list(a = 2L))
+  ))
+
+  out <- expand_aligned_lists(df, drop_empty = TRUE, verbose = FALSE)
+
+  expect_identical(names(out), c("id", "junk", "p_a"))
+})
+
+test_that("drop_empty removes only generated columns that are entirely empty", {
+  df <- list_to_data_frame(list(
+    list(p = list(a = 1L, b = NA_character_)),
+    list(p = list(a = 2L, b = NA_character_))
+  ))
+
+  expect_identical(
+    names(expand_aligned_lists(df, drop_empty = FALSE, verbose = FALSE)),
+    c("p_a", "p_b"))
+  expect_identical(
+    names(expand_aligned_lists(df, drop_empty = TRUE, verbose = FALSE)),
+    "p_a")
+})
+
+test_that("verbose reports what happens", {
+  expect_message(expand_aligned_lists(people()), "Expanding `person` into 2 column")
+  expect_silent(expand_aligned_lists(people(), verbose = FALSE))
+})
+
+test_that("a data.frame without rows or columns is returned as is", {
+  expect_identical(expand_aligned_lists(data.frame()), data.frame())
+  empty <- people()[0, ]
+  expect_identical(expand_aligned_lists(empty, verbose = FALSE), empty)
+})
+
+test_that("invalid arguments are rejected", {
+  expect_error(expand_aligned_lists(1), "data.frame")
+  expect_error(expand_aligned_lists(people(), max_depth = 0), "positive integer")
+  expect_error(expand_aligned_lists(people(), drop_empty = NA), "TRUE or FALSE")
+  expect_error(expand_aligned_lists(people(), exclude = 1), "character vector")
+})

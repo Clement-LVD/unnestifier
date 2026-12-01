@@ -5,51 +5,80 @@
 
 <!-- badges: start -->
 
+[![R-CMD-check](https://github.com/Clement-LVD/unnestifier/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Clement-LVD/unnestifier/actions/workflows/R-CMD-check.yaml)
+[![Codecov test
+coverage](https://codecov.io/gh/Clement-LVD/unnestifier/graph/badge.svg)](https://app.codecov.io/gh/Clement-LVD/unnestifier)
 <!-- badges: end -->
 
-unnestifier provides lightweight tools to convert nested R lists and
-data frames into flat or relational data structures.
-
-It uses base R only.
+unnestifier unnests nested R lists and data frames into flat or
+relational structured data frames. It uses base R only. Use it on nested
+lists such as raw JSON from an API.
 
 ## Installation
 
-You can install the development version from GitHub:
-
 ``` r
-
 # install.packages("pak")
 pak::pak("Clement-LVD/unnestifier")
 ```
 
-## Examples
+## Example
+
+A raw API-like list: `ids` holds one record per work, `authors` holds a
+collection.
 
 ``` r
 library(unnestifier)
 
-x <- data.frame(id = 1:3)
-
-x$metadata <- list(
-  list(name = "Ada", city = "London"),
-  list(name = "Alan", city = "Manchester"),
-  list(name = "Grace", city = "New York")
+works <- list(
+  list(id = "W1", ids = list(doi = "10.1/a", pmid = "111"),
+       authors = list(list(name = "Ada"), list(name = "Alan"))),
+  list(id = "W2", ids = list(doi = NULL, pmid = "222"),
+       authors = list(list(name = "Grace")))
 )
 
-# Convert aligned nested records into columns
-expand_aligned_lists(x)
-#> => Expanding `metadata` into 2 column(s) (total: 3).
-#>   id metadata_name metadata_city
-#> 1  1           Ada        London
-#> 2  2          Alan    Manchester
-#> 3  3         Grace      New York
+x <- list_to_data_frame(works)
+
+x
+#>   id         ids      authors
+#> 1 W1 10.1/a, 111 list(nam....
+#> 2 W2   NULL, 222 list(nam....
+```
+
+Aligned records become columns. Collections stay list-columns, with
+their values untouched. One data frame comes back, with the same rows in
+the same order.
+
+``` r
+expand_aligned_lists(x, verbose = FALSE)
+#>   id ids_doi ids_pmid      authors
+#> 1 W1  10.1/a      111 list(nam....
+#> 2 W2    <NA>      222 list(nam....
+```
+
+To get collections as related tables instead:
+
+``` r
+tables <- normalize_nested_data(x)
+#>   -> extracting `ids` into `main_ids` (2 rows)
+#>   -> extracting `authors` into `main_authors` (3 rows)
+
+names(tables)
+#> [1] "main"         "main_ids"     "main_authors"
+tables$main_authors
+#>    name parent_row_id row_id
+#> 1   Ada             1      1
+#> 2  Alan             1      2
+#> 3 Grace             2      3
 ```
 
 ## Main functions
 
-`list_to_data_frame()`: converts a list of records into a data frame.
+| Function | What it does |
+|----|----|
+| `list_to_data_frame()` | Converts a list of records into a data frame: scalars become columns, anything else a list-column. |
+| `expand_aligned_lists()` | Expands list-columns holding one record per row into columns, recursively. Returns one data frame. |
+| `normalize_nested_data()` | Extracts nested collections into related data frames linked by `row_id` / `parent_row_id`. Returns a list of data frames. |
 
-`expand_aligned_lists()`: recursively expands aligned nested records
-into columns while preserving the number and order of rows.
-
-`normalize_nested_data()`: extracts nested collections into related data
-frames.
+`expand_aligned_lists()` can be tuned with `exclude`, `max_depth`,
+`max_columns_per_entry`, `rename_collisions` and `drop_empty`; see
+`?expand_aligned_lists`.
