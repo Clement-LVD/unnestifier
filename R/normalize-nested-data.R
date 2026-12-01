@@ -1,5 +1,5 @@
 # =============================================================================
-# (d) Relational normalization (base R): extracts nested collections into
+# Relational normalization (base R): extracts nested collections into
 #     related tables. Independent from the expansion; depends only on
 #     utils-nested.R.
 # =============================================================================

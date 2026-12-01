@@ -1,5 +1,5 @@
 # =============================================================================
-# (c) Shared internal helpers (base R), used by the inspector, the expansion
+# Shared internal helpers (base R), used by the inspector, the expansion
 #     and the normalization.
 # =============================================================================
 

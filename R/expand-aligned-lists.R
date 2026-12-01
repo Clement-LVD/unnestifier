@@ -1,5 +1,5 @@
 # =============================================================================
-# (b) Horizontal expansion of aligned list-columns (base R).
+# Horizontal expansion of aligned list-columns (base R).
 #     Depends on utils-nested.R and inspect-nested-structure.R.
 # =============================================================================
 
