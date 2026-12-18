@@ -1,17 +1,41 @@
 # One nested value as a list of records: list() = empty, NULL = unsupported.
 .records <- function(x) {
   if (.is_missing(x)) return(list())
+
   if (.is_record(x)) return(list(.as_record(1L, x)))
-  if (is.data.frame(x)) return(lapply(seq_len(nrow(x)), .as_record, x = x))
-  as_values <- function(v) lapply(unname(as.list(v)), function(e) list(value = e))
+
+  if (is.data.frame(x)) {
+    return(lapply(seq_len(nrow(x)), .as_record, x = x))
+  }
+
+  as_values <- function(v) {
+    lapply(unname(as.list(v)), function(e) {
+      list(value = if (is.null(e)) NA else e)
+    })
+  }
+
   if (is.atomic(x)) {
-    if (!is.null(dim(x)) || (is.object(x) && length(x) == 1L)) return(NULL)
+    if (!is.null(dim(x)) || (is.object(x) && length(x) == 1L)) {
+      return(NULL)
+    }
     return(as_values(x))
   }
+
   if (!is.list(x)) return(NULL)
+
   present <- unname(x[!vapply(x, .is_missing, NA)])
-  if (all(vapply(present, .is_record, NA))) return(lapply(present, .as_record, i = 1L))
-  if (all(vapply(present, function(v) is.atomic(v) && length(v) == 1L, NA))) as_values(x)
+
+  if (length(present) && all(vapply(present, .is_record, NA))) {
+    return(lapply(x, function(v) {
+      if (.is_missing(v)) list() else .as_record(1L, v)
+    }))
+  }
+
+  if (all(vapply(present, function(v) {
+    is.atomic(v) && length(v) == 1L
+  }, NA))) {
+    return(as_values(x))
+  }
 }
 
 #' Normalize Nested Data into Related Tables

@@ -109,6 +109,9 @@ expand_aligned_lists <- function(x, exclude = character(), max_depth = 10L,
                                  verbose = TRUE) {
   .need(is.data.frame(x), "`x` must be a data.frame.")
   .need(is.character(exclude) && !anyNA(exclude), "`exclude` must be a character vector.")
+  
+  class(x) <- setdiff(class(x), "data.table")
+
   for (arg in c("max_depth", "max_columns_total", "max_columns_per_entry")) {
     v <- get(arg)
     .need(is.numeric(v) && length(v) == 1L && is.finite(v) && v >= 1 && v == floor(v),
@@ -121,7 +124,7 @@ expand_aligned_lists <- function(x, exclude = character(), max_depth = 10L,
 
   note <- function(...) if (verbose) cat(..., "\n", sep = "")
   # data.table indexes differently: work on (and return) a data.frame.
-  class(x) <- setdiff(class(x), "data.table")
+  
   cls <- class(x)
   n <- nrow(x)
   row_names <- attr(x, "row.names")
