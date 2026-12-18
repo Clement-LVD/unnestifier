@@ -50,23 +50,57 @@
   x
 }
 
+
 #' Recursively Expand Aligned Nested Records
 #'
-#' Expands list-columns containing one record per row (named lists, one-row
-#' data.frames, or singleton wrappers around them). Rows are preserved.
-#' Everything else is kept, as a list-column or an atomic column.
+#' Recursively expands list-columns containing one record per row into
+#' regular data frame columns.
 #'
-#' @param x A data.frame. A data.table is returned as a plain data.frame.
-#' @param exclude Names of columns to leave unchanged.
-#' @param max_depth Maximum recursive depth.
-#' @param max_columns_total Maximum number of output columns.
-#' @param max_columns_per_entry Maximum number of columns generated from one
-#'   original list-column.
-#' @param rename_collisions If `TRUE`, rename colliding generated columns,
-#'   else keep the original list-column.
-#' @param drop_empty If `TRUE`, remove generated columns that are entirely empty.
-#' @param verbose Print expansion messages.
-#' @return A data.frame.
+#' Named lists, one-row data frames and singleton wrappers around
+#' records are expanded. Generated column names are built from the
+#' original column name and nested field names, separated by underscores.
+#'
+#' Collections, incompatible structures and other non-record values
+#' remain in list-columns. Compatible scalar values are simplified
+#' into atomic columns.
+#'
+#' The number and order of rows are preserved. When an expansion
+#' exceeds the configured column limits, the original list-column
+#' is kept unchanged.
+#'
+#' @param x A data frame. Objects inheriting from `data.table` are
+#'   converted to plain data frames.
+#' @param exclude Character vector of column names to leave unchanged.
+#' @param max_depth Maximum nesting depth at which records are expanded.
+#' @param max_columns_total Maximum number of columns allowed in the
+#'   resulting data frame, including existing columns.
+#' @param max_columns_per_entry Maximum number of columns that can be
+#'   generated from a single original list-column.
+#' @param rename_collisions If `TRUE`, generated column names that
+#'   collide with existing or other generated names are made unique.
+#'   Otherwise, the corresponding original list-column is kept unchanged.
+#' @param drop_empty If `TRUE`, removes generated columns containing
+#'   only missing or empty values. Original columns are never removed.
+#' @param verbose If `TRUE`, prints messages describing expansions
+#'   and columns that are kept unchanged.
+#'
+#' @return A data frame with aligned nested records expanded into columns.
+#'   Collections and unsupported structures remain in list-columns.
+#'
+#' @examples
+#' x <- list_to_df(list(
+#'   list(id = 1L, person = list(
+#'     name = "Ada",
+#'     address = list(city = "London")
+#'   )),
+#'   list(id = 2L, person = list(
+#'     name = "Alan",
+#'     address = list(city = "Manchester")
+#'   ))
+#' ))
+#'
+#' expand_aligned_lists(x, verbose = FALSE)
+#'
 #' @export
 expand_aligned_lists <- function(x, exclude = character(), max_depth = 10L,
                                  max_columns_total = 500L,

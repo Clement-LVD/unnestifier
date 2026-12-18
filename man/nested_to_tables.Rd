@@ -13,21 +13,55 @@ nested_to_tables(
 )
 }
 \arguments{
-\item{x}{A data.frame.}
+\item{x}{A data frame to normalize.}
 
-\item{id_col}{Name of the row identifier column.}
+\item{id_col}{Name of the identifier column generated for each table.}
 
-\item{parent_col}{Name of the parent identifier column.}
+\item{parent_col}{Name of the column linking child rows to their
+immediate parent rows.}
 
-\item{exclude}{Names of list-columns to leave unchanged.}
+\item{exclude}{Character vector of list-column names to leave unchanged
+during extraction.}
 
-\item{verbose}{Print a message for every extracted table.}
+\item{verbose}{If \code{TRUE}, prints a message for each extracted table.}
 }
 \value{
-A named list of related data.frames.
+A named list of related data frames. The first element,
+\code{main}, contains the original data at the top level, with generated
+row identifiers. Child tables contain their own row identifiers
+and parent identifiers.
 }
 \description{
-Recursively extracts nested collections into related data.frames. Each child
-table references its immediate parent. Unsupported list-columns are left
-unchanged.
+Recursively extracts nested collections from a data frame into
+separate related data frames.
+}
+\details{
+Each extracted table represents a collection found in a list-column.
+Child tables contain an identifier linking each row to its immediate
+parent row. Nested collections are extracted recursively.
+
+Named records become columns in the corresponding child table.
+Atomic vectors are converted into records with a \code{value} column.
+Unsupported or incompatible structures remain in their original
+list-columns.
+
+Tables are named from their position in the nested structure,
+starting with \code{main} for the input data frame.
+}
+\examples{
+x <- list_to_df(list(
+  list(id = 1L, authors = list(
+    list(name = "Ada"),
+    list(name = "Alan")
+  )),
+  list(id = 2L, authors = list(
+    list(name = "Grace")
+  ))
+))
+
+tables <- nested_to_tables(x, verbose = FALSE)
+
+tables$main
+tables$main_authors
+
 }

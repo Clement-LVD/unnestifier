@@ -16,16 +16,50 @@
 
 #' Normalize Nested Data into Related Tables
 #'
-#' Recursively extracts nested collections into related data.frames. Each child
-#' table references its immediate parent. Unsupported list-columns are left
-#' unchanged.
+#' Recursively extracts nested collections from a data frame into
+#' separate related data frames.
 #'
-#' @param x A data.frame.
-#' @param id_col Name of the row identifier column.
-#' @param parent_col Name of the parent identifier column.
-#' @param exclude Names of list-columns to leave unchanged.
-#' @param verbose Print a message for every extracted table.
-#' @return A named list of related data.frames.
+#' Each extracted table represents a collection found in a list-column.
+#' Child tables contain an identifier linking each row to its immediate
+#' parent row. Nested collections are extracted recursively.
+#'
+#' Named records become columns in the corresponding child table.
+#' Atomic vectors are converted into records with a `value` column.
+#' Unsupported or incompatible structures remain in their original
+#' list-columns.
+#'
+#' Tables are named from their position in the nested structure,
+#' starting with `main` for the input data frame.
+#'
+#' @param x A data frame to normalize.
+#' @param id_col Name of the identifier column generated for each table.
+#' @param parent_col Name of the column linking child rows to their
+#'   immediate parent rows.
+#' @param exclude Character vector of list-column names to leave unchanged
+#'   during extraction.
+#' @param verbose If `TRUE`, prints a message for each extracted table.
+#'
+#' @return A named list of related data frames. The first element,
+#'   `main`, contains the original data at the top level, with generated
+#'   row identifiers. Child tables contain their own row identifiers
+#'   and parent identifiers.
+#'
+#' @examples
+#' x <- list_to_df(list(
+#'   list(id = 1L, authors = list(
+#'     list(name = "Ada"),
+#'     list(name = "Alan")
+#'   )),
+#'   list(id = 2L, authors = list(
+#'     list(name = "Grace")
+#'   ))
+#' ))
+#'
+#' tables <- nested_to_tables(x, verbose = FALSE)
+#'
+#' tables$main
+#' tables$main_authors
+#'
 #' @export
 nested_to_tables <- function(x, id_col = "row_id",
                                   parent_col = "parent_row_id",

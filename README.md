@@ -78,21 +78,6 @@ tables$main_authors
 #> 3 Grace             2      3
 ```
 
-Hereafter a real-life example.
-
-``` r
-
-url <- "https://api.openalex.org/works/W2741809807"
-
-raw_work <- tryCatch(jsonlite::fromJSON( url,  simplifyVector = FALSE ),
-    error = function(e) skip("OpenAlex API is unavailable")   )
-
-  # Convert the raw record into a one-row data frame.
-oa <- list_to_df(list(raw_work))
-
-results <- expand_aligned_lists(oa, verbose = FALSE)
-```
-
 ## Main functions
 
 | Function | What it does |

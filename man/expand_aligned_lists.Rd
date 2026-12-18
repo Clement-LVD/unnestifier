@@ -16,29 +16,62 @@ expand_aligned_lists(
 )
 }
 \arguments{
-\item{x}{A data.frame. A data.table is returned as a plain data.frame.}
+\item{x}{A data frame. Objects inheriting from \code{data.table} are
+converted to plain data frames.}
 
-\item{exclude}{Names of columns to leave unchanged.}
+\item{exclude}{Character vector of column names to leave unchanged.}
 
-\item{max_depth}{Maximum recursive depth.}
+\item{max_depth}{Maximum nesting depth at which records are expanded.}
 
-\item{max_columns_total}{Maximum number of output columns.}
+\item{max_columns_total}{Maximum number of columns allowed in the
+resulting data frame, including existing columns.}
 
-\item{max_columns_per_entry}{Maximum number of columns generated from one
-original list-column.}
+\item{max_columns_per_entry}{Maximum number of columns that can be
+generated from a single original list-column.}
 
-\item{rename_collisions}{If \code{TRUE}, rename colliding generated columns,
-else keep the original list-column.}
+\item{rename_collisions}{If \code{TRUE}, generated column names that
+collide with existing or other generated names are made unique.
+Otherwise, the corresponding original list-column is kept unchanged.}
 
-\item{drop_empty}{If \code{TRUE}, remove generated columns that are entirely empty.}
+\item{drop_empty}{If \code{TRUE}, removes generated columns containing
+only missing or empty values. Original columns are never removed.}
 
-\item{verbose}{Print expansion messages.}
+\item{verbose}{If \code{TRUE}, prints messages describing expansions
+and columns that are kept unchanged.}
 }
 \value{
-A data.frame.
+A data frame with aligned nested records expanded into columns.
+Collections and unsupported structures remain in list-columns.
 }
 \description{
-Expands list-columns containing one record per row (named lists, one-row
-data.frames, or singleton wrappers around them). Rows are preserved.
-Everything else is kept, as a list-column or an atomic column.
+Recursively expands list-columns containing one record per row into
+regular data frame columns.
+}
+\details{
+Named lists, one-row data frames and singleton wrappers around
+records are expanded. Generated column names are built from the
+original column name and nested field names, separated by underscores.
+
+Collections, incompatible structures and other non-record values
+remain in list-columns. Compatible scalar values are simplified
+into atomic columns.
+
+The number and order of rows are preserved. When an expansion
+exceeds the configured column limits, the original list-column
+is kept unchanged.
+}
+\examples{
+x <- list_to_df(list(
+  list(id = 1L, person = list(
+    name = "Ada",
+    address = list(city = "London")
+  )),
+  list(id = 2L, person = list(
+    name = "Alan",
+    address = list(city = "Manchester")
+  ))
+))
+
+expand_aligned_lists(x, verbose = FALSE)
+
 }
