@@ -4,12 +4,14 @@
 \alias{list_to_df}
 \title{Convert a List of Records to a Data Frame}
 \usage{
-list_to_df(x)
+list_to_df(x, verbose = FALSE)
 }
 \arguments{
 \item{x}{A list of named lists, with one element per record.
 Records may contain different fields or be empty. Field names
 must be non-empty and unique within each record.}
+
+\item{verbose}{If \code{TRUE}, prints a message for each extracted table.}
 }
 \value{
 A data frame with one row per input record. Compatible
