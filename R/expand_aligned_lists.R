@@ -9,32 +9,81 @@
   if (all(vapply(present, wrapper, NA))) "wrapper" else "leaf"
 }
 
-# Named list of output columns, or NULL as soon as there are more than `limit`.
+
+.is_wrapper <- function(x) {
+  is.list(x) && is.null(dim(x)) && length(x) == 1L &&
+    !any(nzchar(names(x)) & !is.na(names(x)))
+}
+
+
+# Collect record fields into aligned list-columns.
+.collect_fields <- function(values, rows, n, limit) {
+  fields <- list()
+  field_names <- character()
+  index <- new.env(hash = TRUE, parent = emptyenv())
+
+  for (i in rows) {
+    record <- .as_record(1L, values[[i]])
+    nm <- names(record)
+
+    for (j in seq_along(nm)) {
+      key <- nm[j]
+      k <- index[[key]]
+
+      if (is.null(k)) {
+        if (length(fields) >= limit) return(NULL)
+        k <- length(fields) + 1L
+        index[[key]] <- k
+        field_names[k] <- key
+        fields[[k]] <- vector("list", n)
+      }
+
+      fields[[k]][i] <- list(record[[j]])
+    }
+  }
+
+  names(fields) <- field_names
+  fields
+}
+
+# Recursively flatten aligned records and singleton wrappers.
 .flatten <- function(values, name, depth, max_depth, limit) {
-  here <- which(!vapply(values, .is_missing, NA))
-  shape <- if (depth > max_depth) "leaf" else .shape(values[here])
+  if (depth > max_depth)
+    return(stats::setNames(list(values), name))
 
-  if (shape == "leaf") return(stats::setNames(list(values), name))
+  here <- which(!vapply(values, .is_missing, logical(1)))
+  if (!length(here))
+    return(stats::setNames(list(values), name))
 
-  if (shape == "wrapper") {
+  is_wrapper <- vapply(values[here], .is_wrapper, logical(1))
+
+  if (all(is_wrapper)) {
     inner <- vector("list", length(values))
-    inner[here] <- lapply(values[here], `[[`, 1L)
+    for (i in here) inner[i] <- list(values[[i]][[1L]])
     return(.flatten(inner, name, depth + 1L, max_depth, limit))
   }
 
-  fields <- .pivot(lapply(values[here], .as_record, i = 1L), here, length(values))
-  # Each field gives at least one column: give up before recursing.
-  if (length(fields) > limit) return(NULL)
+  if (!all(vapply(values[here], .is_record, logical(1))))
+    return(stats::setNames(list(values), name))
+
+  fields <- .collect_fields(values, here, length(values), limit)
+  if (is.null(fields)) return(NULL)
 
   out <- list()
-  for (f in names(fields)) {
-    sub <- .flatten(fields[[f]], paste(name, f, sep = "_"),
-                    depth + 1L, max_depth, limit - length(out))
-    if (is.null(sub) || length(out) + length(sub) > limit) return(NULL)
-    out <- c(out, sub)
+  for (f in seq_along(fields)) {
+    sub <- .flatten(
+      fields[[f]], paste(name, names(fields)[f], sep = "_"),
+      depth + 1L, max_depth, limit - length(out)
+    )
+
+    if (is.null(sub) || length(out) + length(sub) > limit) {return(NULL)}
+
+  out <- c(out, sub)
   }
+
   out
 }
+
 
 # Suffix names already taken with _2, _3, ...
 .make_unique_names <- function(x, taken) {
@@ -105,7 +154,7 @@
 expand_aligned_lists <- function(x, exclude = character(), max_depth = 10L,
                                  max_columns_total = 500L,
                                  max_columns_per_entry = 100L,
-                                 rename_collisions = TRUE, drop_empty = FALSE,
+                                 rename_collisions = TRUE, drop_empty = FALSE, suppress_unnested_var = TRUE,
                                  verbose = TRUE) {
   .need(is.data.frame(x), "`x` must be a data.frame.")
   .need(is.character(exclude) && !anyNA(exclude), "`exclude` must be a character vector.")
@@ -117,9 +166,11 @@ expand_aligned_lists <- function(x, exclude = character(), max_depth = 10L,
     .need(is.numeric(v) && length(v) == 1L && is.finite(v) && v >= 1 && v == floor(v),
           "`", arg, "` must be one positive integer.")
   }
-  for (arg in c("rename_collisions", "drop_empty", "verbose")) {
-    .need(.is_flag(get(arg)), "`", arg, "` must be TRUE or FALSE.")
-  }
+ for (arg in c("rename_collisions", "drop_empty",
+              "suppress_unnested_var", "verbose")) {
+  .need(.is_flag(get(arg)), "`", arg, "` must be TRUE or FALSE.")
+}
+  
   if (!nrow(x) || !ncol(x)) return(x)
 
   note <- function(...) if (verbose) cat(..., "\n", sep = "")
@@ -133,7 +184,6 @@ expand_aligned_lists <- function(x, exclude = character(), max_depth = 10L,
 
   for (nm in .list_columns(x, exclude)) {
     values <- columns[[nm]]
-    if (.shape(values[!vapply(values, .is_missing, NA)]) == "leaf") next
 
     room <- max_columns_total - length(columns) + 1L
     new <- .flatten(values, nm, 1L, max_depth, min(max_columns_per_entry, room))
@@ -144,20 +194,31 @@ expand_aligned_lists <- function(x, exclude = character(), max_depth = 10L,
     }
     if (!length(new)) next
 
-    others <- setdiff(names(columns), nm)
-    if (anyDuplicated(c(others, names(new)))) {
-      if (!rename_collisions) {
-        note("=> Keeping `", nm, "` nested: generated column names would collide.")
-        next
-      }
-      names(new) <- .make_unique_names(names(new), others)
-    }
+  
+others <- if (suppress_unnested_var) setdiff(names(columns), nm) else names(columns)
 
-    pos <- match(nm, names(columns))
-    columns <- append(columns[-pos], lapply(new, .simplify), after = pos - 1L)
-    generated <- c(generated, names(new))
-    note("=> Expanding `", nm, "` into ", length(new), " column(s) (total: ",
-         length(columns), ").")
+if (anyDuplicated(c(others, names(new)))) {
+  if (!rename_collisions) {
+    note("=> Keeping `", nm, "` nested: generated column names would collide.")
+    next
+  }
+  names(new) <- .make_unique_names(names(new), others)
+}
+
+pos <- match(nm, names(columns))
+new <- lapply(new, .simplify)
+    
+if (suppress_unnested_var) {
+  columns <- append(columns[-pos], new, after = pos - 1L)
+} else {
+  columns <- append(columns, new, after = pos)
+}
+
+generated <- c(generated, names(new))
+
+    
+  note("=> Expanding `", nm, "` into ", length(new), " column(s) (total: ",
+         length(columns), ")")
   }
 
   if (drop_empty) {

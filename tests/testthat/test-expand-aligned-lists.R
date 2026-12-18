@@ -191,3 +191,36 @@ test_that("invalid arguments are rejected", {
   expect_error(expand_aligned_lists(people(), drop_empty = NA), "TRUE or FALSE")
   expect_error(expand_aligned_lists(people(), exclude = 1), "character vector")
 })
+
+
+test_that("the original column can be retained after expansion", {
+  df <- list_to_df(list(
+    list(id = 1L, person = list(name = "Alice", age = 30L)),
+    list(id = 2L, person = list(name = "Bob", age = NA_integer_))
+  ))
+
+  out <- expand_aligned_lists(
+    df, suppress_unnested_var = FALSE, verbose = FALSE
+  )
+
+  expect_identical(
+    names(out),
+    c("id", "person", "person_name", "person_age")
+  )
+  expect_identical(out$person, df$person)
+  expect_identical(out$person_name, c("Alice", "Bob"))
+  expect_identical(out$person_age, c(30L, NA_integer_))
+})
+
+test_that("missing records do not prevent aligned expansion", {
+  df <- list_to_df(list(
+    list(p = list(a = 1L, b = "x")),
+    list(p = NULL),
+    list(p = list(a = 3L, b = "z"))
+  ))
+
+  out <- expand_aligned_lists(df, verbose = FALSE)
+
+  expect_identical(out$p_a, c(1L, NA_integer_, 3L))
+  expect_identical(out$p_b, c("x", NA_character_, "z"))
+})
