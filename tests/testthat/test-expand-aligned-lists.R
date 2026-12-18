@@ -242,3 +242,47 @@ test_that("missing records do not prevent aligned expansion", {
   expect_identical(out$p_a, c(1L, NA_integer_, 3L))
   expect_identical(out$p_b, c("x", NA_character_, "z"))
 })
+
+# 20 000 rows with missing values
+test_that("large aligned records preserve row order and missing values", {
+  n <- 20000L
+
+  payload <- lapply(seq_len(n), function(i) {
+    list(
+      id = as.integer(i),
+      profile = list(
+        code = paste0("C", i),
+        year = as.integer(2000L + i %% 25L)
+      )
+    )
+  })
+
+  missing <- seq.int(100L, n, by = 100L)
+  payload[missing] <- rep(list(NULL), length(missing))
+
+  x <- data.frame(row_id = seq_len(n))
+  x$payload <- I(payload)
+
+  out <- expand_aligned_lists(x, verbose = FALSE)
+
+  expected_id <- seq_len(n)
+  expected_id[missing] <- NA_integer_
+
+  expected_code <- paste0("C", seq_len(n))
+  expected_code[missing] <- NA_character_
+
+  expected_year <- as.integer(2000L + seq_len(n) %% 25L)
+  expected_year[missing] <- NA_integer_
+
+  expect_identical(nrow(out), n)
+  expect_identical(
+    names(out),
+    c("row_id", "payload_id", "payload_profile_code",
+      "payload_profile_year")
+  )
+
+  expect_identical(out$row_id, seq_len(n))
+  expect_identical(out$payload_id, expected_id)
+  expect_identical(out$payload_profile_code, expected_code)
+  expect_identical(out$payload_profile_year, expected_year)
+})

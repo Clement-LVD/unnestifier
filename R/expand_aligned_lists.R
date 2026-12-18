@@ -5,14 +5,79 @@
 }
 
 
+# HELPER TO UNWRAP ONLY IF IT'S POSSIBLE 
+# Classify values for recursive flattening:
+# 0 = missing, 1 = wrapper, 2 = record, 3 = unsupported.
+.classify_flatten <- function(x) {
+  if (is.data.frame(x)) {
+    nr <- nrow(x)
+    if (nr == 0L) return(0L)
+    if (nr == 1L && .valid_names(names(x))) return(2L)
+    return(3L)
+  }
+
+  n <- length(x)
+
+  if (!n || (is.atomic(x) && n == 1L && is.na(x)))
+    return(0L)
+
+  if (!is.list(x) || !is.null(dim(x)))
+    return(3L)
+
+  nm <- names(x)
+
+  if (n == 1L && !any(nzchar(nm) & !is.na(nm)))
+    return(1L)
+
+  if (.valid_names(nm))
+    return(2L)
+
+  3L
+}
+
+
 # Collect record fields into aligned list-columns.
 .collect_fields <- function(values, rows, n, limit) {
+  first <- values[[rows[1L]]]
+  nm <- names(first)
+
+  # Fast path for records sharing the same fields.
+  same_schema <- TRUE
+  for (i in rows[-1L]) {
+    if (!identical(names(values[[i]]), nm)) {
+      same_schema <- FALSE
+      break
+    }
+  }
+
+  if (same_schema) {
+    if (length(nm) > limit) return(NULL)
+
+    fields <- lapply(nm, function(x) vector("list", n))
+    names(fields) <- nm
+
+    for (i in rows) {
+      record <- values[[i]]
+      if (is.data.frame(record))
+        record <- .as_record(1L, record)
+
+      for (j in seq_along(nm))
+        fields[[j]][i] <- list(record[[j]])
+    }
+
+    return(fields)
+  }
+
+  # General path for records with different fields.
   fields <- list()
   field_names <- character()
   index <- new.env(hash = TRUE, parent = emptyenv())
 
   for (i in rows) {
-    record <- .as_record(1L, values[[i]])
+    record <- values[[i]]
+    if (is.data.frame(record))
+      record <- .as_record(1L, record)
+
     nm <- names(record)
 
     for (j in seq_along(nm)) {
@@ -35,39 +100,50 @@
   fields
 }
 
+
 # Recursively flatten aligned records and singleton wrappers.
 .flatten <- function(values, name, depth, max_depth, limit) {
   if (depth > max_depth)
     return(stats::setNames(list(values), name))
 
-  here <- which(!vapply(values, .is_missing, logical(1)))
-  if (!length(here))
+  type <- vapply(values, .classify_flatten, integer(1))
+  counts <- tabulate(type + 1L, nbins = 4L)
+  n_here <- length(values) - counts[1L]
+
+  if (!n_here)
     return(stats::setNames(list(values), name))
 
-  is_wrapper <- vapply(values[here], .is_wrapper, logical(1))
-
-  if (all(is_wrapper)) {
+  if (counts[2L] == n_here) {
+    here <- which(type == 1L)
     inner <- vector("list", length(values))
-    for (i in here) inner[i] <- list(values[[i]][[1L]])
+
+    for (i in here)
+      inner[i] <- list(values[[i]][[1L]])
+
     return(.flatten(inner, name, depth + 1L, max_depth, limit))
   }
 
-  if (!all(vapply(values[here], .is_record, logical(1))))
+  if (counts[3L] != n_here)
     return(stats::setNames(list(values), name))
+
+  here <- which(type == 2L)
 
   fields <- .collect_fields(values, here, length(values), limit)
   if (is.null(fields)) return(NULL)
 
   out <- list()
+  field_names <- names(fields)
+
   for (f in seq_along(fields)) {
     sub <- .flatten(
-      fields[[f]], paste(name, names(fields)[f], sep = "_"),
+      fields[[f]], paste(name, field_names[f], sep = "_"),
       depth + 1L, max_depth, limit - length(out)
     )
 
-    if (is.null(sub) || length(out) + length(sub) > limit) {return(NULL)}
+    if (is.null(sub) || length(out) + length(sub) > limit)
+      return(NULL)
 
-  out <- c(out, sub)
+    out <- c(out, sub)
   }
 
   out
