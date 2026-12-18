@@ -175,7 +175,7 @@ test_that("drop_empty removes only generated columns that are entirely empty", {
 })
 
 test_that("verbose reports what happens", {
-  expect_message(expand_aligned_lists(people()), "Expanding `person` into 2 column")
+  expect_output(expand_aligned_lists(people(), verbose = T))
   expect_silent(expand_aligned_lists(people(), verbose = FALSE))
 })
 

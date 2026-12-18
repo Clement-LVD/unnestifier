@@ -64,7 +64,7 @@ To get collections as several related tables instead:
 
 ``` r
 
-tables <- normalize_nested_data(x)
+tables <- nested_to_tables(x)
 #>   -> extracting `ids` into `main_ids` (2 rows)
 #>   -> extracting `authors` into `main_authors` (3 rows)
 
@@ -99,7 +99,7 @@ results <- expand_aligned_lists(oa, verbose = FALSE)
 |----|----|
 | `list_to_data_frame()` | Converts a list of records into a data frame: scalars become columns, anything else a list-column. |
 | `expand_aligned_lists()` | Expands list-columns holding one record per row into columns, recursively. Returns one data frame. |
-| `normalize_nested_data()` | Extracts nested collections into related data frames linked by `row_id` / `parent_row_id`. Returns a list of data frames. |
+| `nested_to_tables()` | Extracts nested collections into related data frames linked by `row_id` / `parent_row_id`. Returns a list of data frames. |
 
 `expand_aligned_lists()` can be tuned with `exclude`, `max_depth`,
 `max_columns_per_entry`, `rename_collisions` and `drop_empty`; see

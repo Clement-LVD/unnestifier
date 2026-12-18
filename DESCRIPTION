@@ -1,6 +1,6 @@
 Package: unnestifier
 Title: Tools for Expanding and Normalizing Nested Data
-Version: 0.0.0.9000
+Version: 0.0.9000
 Authors@R: 
     person(
       "Clément",

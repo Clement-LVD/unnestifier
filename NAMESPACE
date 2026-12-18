@@ -2,4 +2,4 @@
 
 export(expand_aligned_lists)
 export(list_to_data_frame)
-export(normalize_nested_data)
+export(nested_to_tables)
