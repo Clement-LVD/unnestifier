@@ -130,6 +130,7 @@
 #'   Otherwise, the corresponding original list-column is kept unchanged.
 #' @param drop_empty If `TRUE`, removes generated columns containing
 #'   only missing or empty values. Original columns are never removed.
+#' @param suppress_unnested_var If `TRUE`, removes unnested columns from the returned data.frame
 #' @param verbose If `TRUE`, prints messages describing expansions
 #'   and columns that are kept unchanged.
 #'
@@ -154,7 +155,8 @@
 expand_aligned_lists <- function(x, exclude = character(), max_depth = 10L,
                                  max_columns_total = 500L,
                                  max_columns_per_entry = 100L,
-                                 rename_collisions = TRUE, drop_empty = FALSE, suppress_unnested_var = TRUE,
+                                 rename_collisions = TRUE, drop_empty = FALSE
+                                 , suppress_unnested_var = TRUE,
                                  verbose = TRUE) {
   .need(is.data.frame(x), "`x` must be a data.frame.")
   .need(is.character(exclude) && !anyNA(exclude), "`exclude` must be a character vector.")

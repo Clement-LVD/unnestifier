@@ -12,6 +12,7 @@ expand_aligned_lists(
   max_columns_per_entry = 100L,
   rename_collisions = TRUE,
   drop_empty = FALSE,
+  suppress_unnested_var = TRUE,
   verbose = TRUE
 )
 }
@@ -35,6 +36,8 @@ Otherwise, the corresponding original list-column is kept unchanged.}
 
 \item{drop_empty}{If \code{TRUE}, removes generated columns containing
 only missing or empty values. Original columns are never removed.}
+
+\item{suppress_unnested_var}{If \code{TRUE}, removes unnested columns from the returned data.frame}
 
 \item{verbose}{If \code{TRUE}, prints messages describing expansions
 and columns that are kept unchanged.}
