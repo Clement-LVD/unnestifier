@@ -94,14 +94,18 @@ nested_to_tables <- function(x, id_col = "row_id",
         "Invalid identifier column names.")
   .need(!any(ids %in% names(x)), "Reserved ID column already exists.")
   .need(is.character(exclude) && !anyNA(exclude), "`exclude` must be a character vector.")
+  excluded <- names(x) %in% exclude
+  names(x) <- .make_unique_names(names(x))
+  exclude_top <- names(x)[excluded]
+
   .need(.is_flag(verbose), "`verbose` must be TRUE or FALSE.")
 
   class(x) <- setdiff(class(x), "data.table")
   x[[id_col]] <- seq_len(nrow(x))
 
-  walk <- function(data, table_name) {
+  walk <- function(data, table_name, skip = exclude) {
     children <- list()
-    for (nm in .list_columns(data, exclude)) {
+    for (nm in .list_columns(data, skip)) {
       found <- lapply(data[[nm]], .records)
       counts <- lengths(found)
       if (any(vapply(found, is.null, NA)) || !sum(counts)) next
@@ -120,10 +124,10 @@ nested_to_tables <- function(x, id_col = "row_id",
       }
       children <- c(children, walk(child, child_name))
     }
-    c(stats::setNames(list(data), table_name), children)
+    c(structure(list(data), names = table_name), children)
   }
 
-  out <- walk(x, "main")
+  out <- walk(x, "main", exclude_top)
   # e.g. column `a_b` and field `b` of `a` would give the same table name
   names(out) <- make.unique(names(out), sep = "_")
   out

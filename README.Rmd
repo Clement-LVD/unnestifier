@@ -34,10 +34,14 @@ pak::pak("Clement-LVD/unnestifier")
 
 ## Example
 
-Hereafter a raw API-like `list` turned into a nested `data.frame`.
+`expand_aligned_lists()` expands nested records that are aligned with the rows of the input data frame. It recursively turns their fields into columns while preserving the original number and order of rows.
+
+
 
 ```{r}
+
 library(unnestifier)
+
 # create fake datas : 'ids' holds one record per work, 'authors' holds a collection
 works <- list(
   list(id = "W1", ids = list(doi = "10.1/a", pmid = "111"),
@@ -52,8 +56,13 @@ x
 
 ```
 
-Aligned records become columns. Collections stay list-columns, with their values untouched. One data frame comes back, with the same rows in the same
-order. In order to completely unnest it and get a flat data.frame, `use expand_aligned_lists()`.
+Aligned records become columns. Collections stay list-columns, with their values untouched. One data frame comes back, with the same rows in the same order. 
+
+`expand_aligned_lists()` expands nested records that are aligned with the rows of the input data frame. It recursively turns their fields into columns while preserving the original number and order of rows.
+
+Collections containing multiple elements per row, such as a paper's authors or references, remain in list-columns. They are not expanded based on their length.
+
+To extract these one-to-many collections into separate related data frames, use `nested_to_tables()` instead.
 
 ```{r}
 

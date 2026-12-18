@@ -41,19 +41,15 @@ list_to_df <- function(x, verbose = FALSE) {
 
   p <- length(columns)
 
-out <- .data_frame(
-  setNames(
-    lapply(seq_along(columns), function(i) {
-      if (verbose && (i == p || i %% max(1L, p %/% 10L) == 0L)) {
-        cat(sprintf("Simplifying columns: %d%%\r", round(100 * i / p)))
-        flush.console()
-      }
-      .simplify(columns[[i]])
-    }),
-    names(columns)
-  ),
-  n
-)
+out <- lapply(seq_along(columns), function(i) {
+  if (verbose && (i == p || i %% max(1L, p %/% 10L) == 0L)) {
+    cat(sprintf("Simplifying columns: %d%%\r", round(100 * i / p)))
+  }
+  .simplify(columns[[i]])
+})
+
+names(out) <- names(columns)
+out <- .data_frame(out, n)
 
 if (verbose) cat("Simplifying columns: 100%\n")
 

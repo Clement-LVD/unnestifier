@@ -286,3 +286,39 @@ test_that("large aligned records preserve row order and missing values", {
   expect_identical(out$payload_profile_code, expected_code)
   expect_identical(out$payload_profile_year, expected_year)
 })
+
+# suppress column count the limit 
+test_that("max_columns_total is respected when the original column is retained", {
+  df <- list_to_df(list(
+    list(id = 1L, p = list(value = 1L)),
+    list(id = 2L, p = list(value = 2L))
+  ))
+
+  out <- expand_aligned_lists(
+    df,
+    max_columns_total = 2L,
+    suppress_unnested_var = FALSE,
+    verbose = FALSE
+  )
+
+  expect_identical(out, df)
+})
+
+test_that("duplicated input column names are made unique", {
+  df <- structure(
+    list(
+      a = 1:2,
+      a = 3:4,
+      a = I(list(list(x = 1L), list(x = 2L)))
+    ),
+    class = "data.frame",
+    row.names = 1:2
+  )
+
+  expect_identical(names(df), c("a", "a", "a"))
+
+  out <- expand_aligned_lists(df, verbose = FALSE)
+
+  expect_identical(names(out), c("a", "a_2", "a_3_x"))
+  expect_identical(out$a_3_x, 1:2)
+})

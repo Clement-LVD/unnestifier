@@ -70,3 +70,25 @@
   is_list <- vapply(x, function(z) is.list(z) && !is.data.frame(z), NA)
   setdiff(names(x)[is_list], exclude)
 }
+
+#we want unique colnames
+
+# Make names non-empty and unique, suffixing collisions with _2, _3, ...
+.make_unique_names <- function(x, taken = character()) {
+  missing <- is.na(x) | !nzchar(x)
+  x[missing] <- paste0("column_", which(missing))
+
+  for (i in seq_along(x)) {
+    base <- x[i]
+    k <- 1L
+
+    while (x[i] %in% taken) {
+      k <- k + 1L
+      x[i] <- paste0(base, "_", k)
+    }
+
+    taken <- c(taken, x[i])
+  }
+
+  x
+}

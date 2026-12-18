@@ -1,10 +1,3 @@
-
-.is_wrapper <- function(x) {
-  is.list(x) && is.null(dim(x)) && length(x) == 1L &&
-    !any(nzchar(names(x)) & !is.na(names(x)))
-}
-
-
 # HELPER TO UNWRAP ONLY IF IT'S POSSIBLE 
 # Classify values for recursive flattening:
 # 0 = missing, 1 = wrapper, 2 = record, 3 = unsupported.
@@ -104,14 +97,14 @@
 # Recursively flatten aligned records and singleton wrappers.
 .flatten <- function(values, name, depth, max_depth, limit) {
   if (depth > max_depth)
-    return(stats::setNames(list(values), name))
+    return(structure(list(values), names = name))
 
   type <- vapply(values, .classify_flatten, integer(1))
   counts <- tabulate(type + 1L, nbins = 4L)
   n_here <- length(values) - counts[1L]
 
   if (!n_here)
-    return(stats::setNames(list(values), name))
+    return(structure(list(values), names = name))
 
   if (counts[2L] == n_here) {
     here <- which(type == 1L)
@@ -124,7 +117,7 @@
   }
 
   if (counts[3L] != n_here)
-    return(stats::setNames(list(values), name))
+    return(structure(list(values), names = name))
 
   here <- which(type == 2L)
 
@@ -149,20 +142,6 @@
   out
 }
 
-
-# Suffix names already taken with _2, _3, ...
-.make_unique_names <- function(x, taken) {
-  for (i in seq_along(x)) {
-    base <- x[i]
-    k <- 1L
-    while (x[i] %in% taken) {
-      k <- k + 1L
-      x[i] <- paste0(base, "_", k)
-    }
-    taken <- c(taken, x[i])
-  }
-  x
-}
 
 
 #' Recursively Expand Aligned Nested Records
@@ -226,6 +205,10 @@ expand_aligned_lists <- function(x, exclude = character(), max_depth = 10L,
   .need(is.data.frame(x), "`x` must be a data.frame.")
   .need(is.character(exclude) && !anyNA(exclude), "`exclude` must be a character vector.")
   
+  excluded <- names(x) %in% exclude
+  names(x) <- .make_unique_names(names(x))
+  exclude <- names(x)[excluded]
+                                  
   class(x) <- setdiff(class(x), "data.table")
 
   for (arg in c("max_depth", "max_columns_total", "max_columns_per_entry")) {
@@ -249,10 +232,13 @@ expand_aligned_lists <- function(x, exclude = character(), max_depth = 10L,
   columns <- as.list(x)
   generated <- character()
 
-  for (nm in .list_columns(x, exclude)) {
+list_cols <- .list_columns(x, exclude)
+
+  for (nm in list_cols) {
     values <- columns[[nm]]
 
-    room <- max_columns_total - length(columns) + 1L
+    room <- max_columns_total - length(columns) + as.integer(suppress_unnested_var)
+
     new <- .flatten(values, nm, 1L, max_depth, min(max_columns_per_entry, room))
     if (is.null(new)) {
       note("=> Keeping `", nm, "` nested: too many columns (max_columns_per_entry = ",
