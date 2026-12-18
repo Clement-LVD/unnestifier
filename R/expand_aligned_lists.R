@@ -1,14 +1,3 @@
-# How a column (one value per row) can be opened: "record", "wrapper" or "leaf".
-.shape <- function(present) {
-  if (!length(present)) return("leaf")
-  if (all(vapply(present, .is_record, NA))) return("record")
-  wrapper <- function(z) {
-    is.list(z) && is.null(dim(z)) && length(z) == 1L &&
-      !any(nzchar(names(z)) & !is.na(names(z)))
-  }
-  if (all(vapply(present, wrapper, NA))) "wrapper" else "leaf"
-}
-
 
 .is_wrapper <- function(x) {
   is.list(x) && is.null(dim(x)) && length(x) == 1L &&

@@ -219,9 +219,7 @@ test_that("the original column is removed after expansion", {
     list(id = 2L, person = list(name = "Bob", age = NA_integer_))
   ))
 
-  out <- expand_aligned_lists(
-    df, suppress_unnested_var = TRUE, verbose = FALSE
-  )
+  out <- expand_aligned_lists( df, suppress_unnested_var = TRUE, verbose = FALSE)
 
   expect_identical(
     names(out),
