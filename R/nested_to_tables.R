@@ -1,4 +1,4 @@
-# One nested value as a list of records: list() = empty, NULL = unsupported.
+# NULL and empty values represent empty collections.
 .records <- function(x) {
   if (.is_missing(x)) return(list())
 

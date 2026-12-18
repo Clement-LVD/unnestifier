@@ -92,3 +92,57 @@ test_that("invalid identifier names are rejected", {
   expect_error(nested_to_tables(shop(), id_col = "id"), "Reserved ID column")
   expect_error(nested_to_tables(1), "data.frame")
 })
+
+
+test_that("nested_to_tables preserves missing collection entries", {
+  x <- list_to_df(list(
+    list(id = 1L, records = list(
+      list(name = "Ada"),
+      NULL,
+      list(name = "Alan")
+    )),
+    list(id = 2L, values = list("math", NULL, "logic"))
+  ))
+
+  out <- nested_to_tables(x, verbose = FALSE)
+
+  expect_equal(nrow(out$main_records), 3L)
+  expect_equal(out$main_records$name, c("Ada", NA, "Alan"))
+
+  expect_equal(nrow(out$main_values), 3L)
+  expect_equal(out$main_values$value, c("math", NA, "logic"))
+})
+
+# NULL collection
+test_that("nested_to_tables preserves missing entries in collections", {
+
+  x <- list_to_df(list(
+    list(
+      records = list(
+        list(name = "Ada"),
+        NULL,
+        list(name = "Alan")
+      ),
+      values = list("math", NULL, "logic")
+    ),
+    list(
+      records = NULL,
+      values = NULL
+    )
+  ))
+
+  out <- nested_to_tables(x, verbose = FALSE)
+
+  # NULL inside a record collection preserves its position.
+  expect_equal(nrow(out$main_records), 3L)
+  expect_equal(out$main_records$name, c("Ada", NA, "Alan"))
+  expect_equal(out$main_records$parent_row_id, rep(1L, 3L))
+
+  # NULL inside a scalar collection also preserves its position.
+  expect_equal(nrow(out$main_values), 3L)
+  expect_equal(out$main_values$value, c("math", NA, "logic"))
+  expect_equal(out$main_values$parent_row_id, rep(1L, 3L))
+
+  # A NULL collection produces no child rows.
+  expect_identical( names(out), c("main", "main_records", "main_values"))
+})
