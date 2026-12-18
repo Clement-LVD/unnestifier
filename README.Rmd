@@ -46,7 +46,7 @@ works <- list(
        authors = list(list(name = "Grace")))
 )
 
-x <- list_to_data_frame(works)
+x <- list_to_df(works)
 
 x
 
@@ -82,7 +82,7 @@ raw_work <- tryCatch(jsonlite::fromJSON( url,  simplifyVector = FALSE ),
     error = function(e) skip("OpenAlex API is unavailable")   )
 
   # Convert the raw record into a one-row data frame.
-oa <- list_to_data_frame(list(raw_work))
+oa <- list_to_df(list(raw_work))
 
 results <- expand_aligned_lists(oa, verbose = FALSE)
 
@@ -92,7 +92,7 @@ results <- expand_aligned_lists(oa, verbose = FALSE)
 
 | Function | What it does |
 |---|---|
-| `list_to_data_frame()` | Converts a list of records into a data frame: scalars become columns, anything else a list-column. |
+| `list_to_df()` | Converts a list of records into a data frame: scalars become columns, anything else a list-column. |
 | `expand_aligned_lists()` | Expands list-columns holding one record per row into columns, recursively. Returns one data frame. |
 | `nested_to_tables()` | Extracts nested collections into related data frames linked by `row_id` / `parent_row_id`. Returns a list of data frames. |
 

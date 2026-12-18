@@ -48,7 +48,7 @@ nested_to_tables <- function(x, id_col = "row_id",
       counts <- lengths(found)
       if (any(vapply(found, is.null, NA)) || !sum(counts)) next
 
-      child <- list_to_data_frame(unlist(found, recursive = FALSE, use.names = FALSE))
+      child <- list_to_df(unlist(found, recursive = FALSE, use.names = FALSE))
       .need(!any(ids %in% names(child)),
             "Reserved identifier name found in nested field `", nm, "`.")
       child[[parent_col]] <- rep(data[[id_col]], counts)

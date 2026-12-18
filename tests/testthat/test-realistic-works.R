@@ -1,7 +1,7 @@
 # End-to-end on the mini API-like dataset of helper-works.R:
-# raw list -> list_to_data_frame() -> expand_aligned_lists() / normalize_nested_data().
+# raw list -> list_to_df() -> expand_aligned_lists() / nested_to_tables().
 
-works <- function() list_to_data_frame(make_works())
+works <- function() list_to_df(make_works())
 
 test_that("the raw list becomes one row per work, scalars already atomic", {
   df <- works()
@@ -77,7 +77,7 @@ test_that("expansion never changes the number or the order of rows", {
 })
 
 test_that("normalization builds the related tables with the expected sizes", {
-  out <- normalize_nested_data(works(), verbose = FALSE)
+  out <- nested_to_tables(works(), verbose = FALSE)
 
   rows <- vapply(out, nrow, integer(1))
 
@@ -90,7 +90,7 @@ test_that("normalization builds the related tables with the expected sizes", {
 })
 
 test_that("child rows point to the right parent", {
-  out <- normalize_nested_data(works(), verbose = FALSE)
+  out <- nested_to_tables(works(), verbose = FALSE)
 
   expect_identical(out$main_authorships$parent_row_id, c(1L, 1L, 2L))
   expect_identical(out$main_topics$parent_row_id, c(1L, 2L, 2L))
@@ -101,7 +101,7 @@ test_that("child rows point to the right parent", {
 })
 
 test_that("a record nested in each authorship gets its own one-to-one table", {
-  out <- normalize_nested_data(works(), verbose = FALSE)
+  out <- nested_to_tables(works(), verbose = FALSE)
 
   expect_identical(out$main_authorships$author_position, c("first", "last", "first"))
   expect_false("author" %in% names(out$main_authorships))   # moved to its table
@@ -116,7 +116,7 @@ test_that("a record nested in each authorship gets its own one-to-one table", {
 test_that("normalization and expansion agree on what the works contain", {
   df <- works()
 
-  topics <- normalize_nested_data(df, verbose = FALSE)$main_topics
+  topics <- nested_to_tables(df, verbose = FALSE)$main_topics
   from_expand <- expand_aligned_lists(df, verbose = FALSE)$topics
 
   expect_identical(sum(lengths(from_expand)), nrow(topics))

@@ -51,13 +51,13 @@ test_that(".simplify promotes scalars, keeps Date, otherwise keeps the list", {
 })
 
 test_that("data.table-classed input does not break drop_empty", {
-  df <- list_to_data_frame(list(list(p = list(a = 1L, b = NA))))
+  df <- list_to_df(list(list(p = list(a = 1L, b = NA))))
   class(df) <- c("data.table", "data.frame")
   out <- expand_aligned_lists(df, drop_empty = TRUE, verbose = FALSE)
   expect_identical(names(out), "p_a")
 })
 
 test_that("child table names stay unique", {
-  df <- list_to_data_frame(list(list(a = list(b = list(1, 2)), a_b = list(3, 4))))
-  expect_false(anyDuplicated(names(normalize_nested_data(df, verbose = FALSE))) > 0)
+  df <- list_to_df(list(list(a = list(b = list(1, 2)), a_b = list(3, 4))))
+  expect_false(anyDuplicated(names(nested_to_tables(df, verbose = FALSE))) > 0)
 })

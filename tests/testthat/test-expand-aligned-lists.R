@@ -2,7 +2,7 @@
 # by one column per field. Everything else stays as it is.
 
 people <- function() {
-  list_to_data_frame(list(
+  list_to_df(list(
     list(id = 1L, person = list(name = "Alice", age = 30L)),
     list(id = 2L, person = list(name = "Bob",   age = NA_integer_))
   ))
@@ -18,7 +18,7 @@ test_that("a record column is replaced by its fields, at the same position", {
 })
 
 test_that("columns after the expanded one keep their place", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(a = list(x = 1L), z = "p"),
     list(a = list(x = 2L), z = "q")
   ))
@@ -27,7 +27,7 @@ test_that("columns after the expanded one keep their place", {
 })
 
 test_that("jsonlite-style singleton wrappers are unwrapped", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(person = list(list(name = "Alice"))),
     list(person = list(list(name = "Bob")))
   ))
@@ -39,7 +39,7 @@ test_that("jsonlite-style singleton wrappers are unwrapped", {
 })
 
 test_that("nested records are flattened recursively", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(p = list(name = "A", address = list(city = "Paris"))),
     list(p = list(name = "B", address = list(city = "Lyon")))
   ))
@@ -51,7 +51,7 @@ test_that("nested records are flattened recursively", {
 })
 
 test_that("collections stay as list-columns with their exact values", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(id = 1L, events = list(list(t = "login"), list(t = "buy"))),
     list(id = 2L, events = list())
   ))
@@ -63,7 +63,7 @@ test_that("collections stay as list-columns with their exact values", {
 })
 
 test_that("a collection inside a record is kept as a list-column, NULL where absent", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(p = list(name = "A", aliases = c("a1", "a2"))),
     list(p = NULL)
   ))
@@ -75,7 +75,7 @@ test_that("a collection inside a record is kept as a list-column, NULL where abs
 })
 
 test_that("Date columns keep their class", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(p = list(born = as.Date("2000-01-01"))),
     list(p = list(born = as.Date("2001-06-15")))
   ))
@@ -84,7 +84,7 @@ test_that("Date columns keep their class", {
 })
 
 test_that("a field that is never filled still gets a column of NA", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(p = list(a = 1L, b = NA_character_)),
     list(p = list(a = 2L, b = NA_character_))
   ))
@@ -95,7 +95,7 @@ test_that("a field that is never filled still gets a column of NA", {
 })
 
 test_that("a single generated column may reuse the original name", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(id = 1L, lineage = list(list("x")), z = 1L),
     list(id = 2L, lineage = list(list("y")), z = 2L)
   ))
@@ -107,7 +107,7 @@ test_that("a single generated column may reuse the original name", {
 })
 
 test_that("colliding generated names are renamed, or the column is kept nested", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(meta = list(a = list(b = 1L), a_b = 10L)),
     list(meta = list(a = list(b = 2L), a_b = 20L))
   ))
@@ -131,7 +131,7 @@ test_that("limits keep the original column nested", {
 })
 
 test_that("max_depth keeps deeper structures as list-columns", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(a = list(b = list(c = 1L))),
     list(a = list(b = list(c = 2L)))
   ))
@@ -150,7 +150,7 @@ test_that("`exclude` leaves a column untouched", {
 })
 
 test_that("input columns are never dropped, even when empty", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(id = 1L, junk = NA_character_, p = list(a = 1L)),
     list(id = 2L, junk = NA_character_, p = list(a = 2L))
   ))
@@ -161,7 +161,7 @@ test_that("input columns are never dropped, even when empty", {
 })
 
 test_that("drop_empty removes only generated columns that are entirely empty", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(p = list(a = 1L, b = NA_character_)),
     list(p = list(a = 2L, b = NA_character_))
   ))

@@ -2,7 +2,7 @@
 # their parent by an identifier. This one returns a LIST of data.frames.
 
 shop <- function() {
-  list_to_data_frame(list(
+  list_to_df(list(
     list(id = 1L, tags = c("a", "b"),
          events = list(list(type = "login"), list(type = "buy"))),
     list(id = 2L, tags = "c", events = list())
@@ -27,7 +27,7 @@ test_that("a vector becomes a table with a `value` column", {
 })
 
 test_that("a multi-row data.frame in a list-column gives one row per data.frame row", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(id = 1L, authors = data.frame(n = c("a", "b"), pos = 1:2)),
     list(id = 2L, authors = data.frame(n = "c", pos = 1L)),
     list(id = 3L, authors = NULL)
@@ -40,7 +40,7 @@ test_that("a multi-row data.frame in a list-column gives one row per data.frame 
 })
 
 test_that("extraction is recursive and ids chain from child to parent", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(id = 1L, orders = list(
       list(ref = "o1", lines = list(list(sku = "x"), list(sku = "y"))),
       list(ref = "o2", lines = list(list(sku = "z")))
@@ -56,7 +56,7 @@ test_that("extraction is recursive and ids chain from child to parent", {
 })
 
 test_that("unsupported structures stay in their table, unchanged", {
-  df <- list_to_data_frame(list(
+  df <- list_to_df(list(
     list(id = 1L, odd = list(list(valid = TRUE), 42L)),
     list(id = 2L, odd = list(list(valid = FALSE), "x"))
   ))
