@@ -212,6 +212,26 @@ test_that("the original column can be retained after expansion", {
   expect_identical(out$person_age, c(30L, NA_integer_))
 })
 
+
+test_that("the original column is removed after expansion", {
+  df <- list_to_df(list(
+    list(id = 1L, person = list(name = "Alice", age = 30L)),
+    list(id = 2L, person = list(name = "Bob", age = NA_integer_))
+  ))
+
+  out <- expand_aligned_lists(
+    df, suppress_unnested_var = TRUE, verbose = FALSE
+  )
+
+  expect_identical(
+    names(out),
+    c("id", "person_name", "person_age")
+  )
+  expect_false("person" %in% names(out))
+  expect_identical(out$person_name, c("Alice", "Bob"))
+  expect_identical(out$person_age, c(30L, NA_integer_))
+})
+
 test_that("missing records do not prevent aligned expansion", {
   df <- list_to_df(list(
     list(p = list(a = 1L, b = "x")),
